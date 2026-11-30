@@ -3307,3 +3307,9 @@ a.blog-pastille:hover{ border-color: var(--gold); }
 .marche-lieu{ margin: 0 0 14px; font-size: 15px; color: var(--ink-soft); }
 .marche-liste-titre{ margin: 0 0 6px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; color: var(--gold-deep); }
 .marche-carte ul{ margin: 0; padding-left: 1.2em; list-style: disc; font-size: 15.5px; line-height: 1.7; }
+.marche-visuel{ display: block; width: calc(100% + 52px); max-width: none; margin: -24px -26px 18px; height: auto; border-radius: 17px 17px 0 0; }
+.marche-adresse{ margin: 0 0 14px; font-size: 15px; }
+.marche-adresse a{ color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+.marche-adresse a:hover{ color: var(--ink); }
+.marche-maps{ font-weight: 500; }
+.marche-carte li{ margin-bottom: .35em; }
