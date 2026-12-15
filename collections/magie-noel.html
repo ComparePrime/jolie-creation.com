@@ -191,6 +191,22 @@
         <h2 id="produits-title" class="noel-titre-cache">Les derniers biscuits de Noël</h2>
       </div>
       <div class="produit-grille produit-grille-noel">
+        <article class="produit-carte" id="magie-noel-pere-noel" data-produit-carte="magie-noel-pere-noel">
+          <div class="produit-photo">
+            <img src="/images/collections/magie-noel/pere-noel-sachet-joyeux-noel.webp" alt="Père Noël" loading="lazy" decoding="async" width="600" height="600">
+          </div>
+          <div class="produit-corps">
+            <h3 class="produit-nom">Père Noël</h3>
+            <span class="produit-prix">6 CHF<span class="produit-reduit">Prix réduit</span></span><span class="produit-stock">Dernières pièces disponibles</span>
+            <div class="choix-pas">
+              <button type="button" data-role="moins" aria-label="Retirer un Père Noël">&minus;</button>
+              <input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Nombre de Père Noël">
+              <button type="button" data-role="plus" aria-label="Ajouter un Père Noël">+</button>
+            </div>
+            <button type="button" class="btn btn-primary produit-ajouter">Ajouter au panier</button>
+          </div>
+        </article>
+
         <article class="produit-carte" id="magie-noel-pain-epices" data-produit-carte="magie-noel-pain-epices">
           <div class="produit-photo">
             <img src="/images/collections/magie-noel/pain-epices-bonhomme-sachet-joyeux-noel.webp" alt="Pain d’épices" loading="lazy" decoding="async" width="600" height="600">
@@ -202,31 +218,6 @@
               <button type="button" data-role="moins" aria-label="Retirer un Pain d’épices">&minus;</button>
               <input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Nombre de Pain d’épices">
               <button type="button" data-role="plus" aria-label="Ajouter un Pain d’épices">+</button>
-            </div>
-            <button type="button" class="btn btn-primary produit-ajouter">Ajouter au panier</button>
-          </div>
-        </article>
-
-        <article class="produit-carte" id="magie-noel-bonnet" data-produit-carte="magie-noel-bonnet">
-          <div class="produit-photo">
-            <img src="/images/collections/magie-noel/biscuits-noel-bonnet-prenoms-personnalises-sachets.webp" alt="Bonnet de Noël personnalisable" loading="lazy" decoding="async" width="600" height="600">
-          </div>
-          <div class="produit-corps">
-            <h3 class="produit-nom">Bonnet de Noël personnalisable<span class="choix-badge">Personnalisable</span></h3>
-            <span class="produit-prix">5 CHF<span class="produit-reduit">Prix réduit</span></span><span class="produit-stock">Dernières pièces disponibles</span>
-            <p class="produit-perso-note">Personnalisation obligatoire : à renseigner avant l’ajout au panier.</p>
-          <div class="choix-perso">
-            <div class="choix-champs">
-            <div class="choix-champ">
-              <label for="p-magie-noel-bonnet-prenomOuTexte">Prénom ou texte à inscrire <span class="req">*</span></label>
-              <input type="text" id="p-magie-noel-bonnet-prenomOuTexte" name="prenomOuTexte" placeholder="Ex. Léa" maxlength="30" required aria-required="true" data-champ="prenomOuTexte">
-            </div>
-            </div>
-          </div>
-            <div class="choix-pas">
-              <button type="button" data-role="moins" aria-label="Retirer un Bonnet de Noël personnalisable">&minus;</button>
-              <input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Nombre de Bonnet de Noël personnalisable">
-              <button type="button" data-role="plus" aria-label="Ajouter un Bonnet de Noël personnalisable">+</button>
             </div>
             <button type="button" class="btn btn-primary produit-ajouter">Ajouter au panier</button>
           </div>
@@ -264,17 +255,25 @@
           </div>
         </article>
 
-        <article class="produit-carte" id="magie-noel-pere-noel" data-produit-carte="magie-noel-pere-noel">
+        <article class="produit-carte" id="magie-noel-bonnet" data-produit-carte="magie-noel-bonnet">
           <div class="produit-photo">
-            <img src="/images/collections/magie-noel/pere-noel-sachet-joyeux-noel.webp" alt="Père Noël" loading="lazy" decoding="async" width="600" height="600">
+            <img src="/images/collections/magie-noel/biscuits-noel-bonnet-prenoms-personnalises-sachets.webp" alt="Bonnet de Noël personnalisable" loading="lazy" decoding="async" width="600" height="600">
           </div>
           <div class="produit-corps">
-            <h3 class="produit-nom">Père Noël</h3>
-            <span class="produit-prix">6 CHF<span class="produit-reduit">Prix réduit</span></span><span class="produit-stock">Dernières pièces disponibles</span>
+            <h3 class="produit-nom">Bonnet de Noël personnalisable<span class="choix-badge">Personnalisable</span></h3>
+            <span class="produit-prix">5 CHF<span class="produit-reduit">Prix réduit</span></span><span class="produit-stock">Dernières pièces disponibles</span>
+          <div class="choix-perso">
+            <div class="choix-champs">
+            <div class="choix-champ">
+              <label for="p-magie-noel-bonnet-prenomOuTexte">Prénom ou texte à inscrire</label>
+              <input type="text" id="p-magie-noel-bonnet-prenomOuTexte" name="prenomOuTexte" placeholder="Ex. Léa" maxlength="30" data-champ="prenomOuTexte">
+            </div>
+            </div>
+          </div>
             <div class="choix-pas">
-              <button type="button" data-role="moins" aria-label="Retirer un Père Noël">&minus;</button>
-              <input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Nombre de Père Noël">
-              <button type="button" data-role="plus" aria-label="Ajouter un Père Noël">+</button>
+              <button type="button" data-role="moins" aria-label="Retirer un Bonnet de Noël personnalisable">&minus;</button>
+              <input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Nombre de Bonnet de Noël personnalisable">
+              <button type="button" data-role="plus" aria-label="Ajouter un Bonnet de Noël personnalisable">+</button>
             </div>
             <button type="button" class="btn btn-primary produit-ajouter">Ajouter au panier</button>
           </div>
@@ -293,7 +292,7 @@
         <li><strong>Dernières pièces à prix réduit.</strong> Opération de déstockage : les quantités sont limitées, et un biscuit épuisé ne se commande plus.</li>
         <li><strong>Retrait sur place</strong> dans le canton de Fribourg. Selon votre code postal, une livraison peut s’organiser : <a href="/contact.html">écrivez-moi par message</a> et je m’arrange avec vous.</li>
         <li><strong>Aucun minimum de commande :</strong> un seul biscuit suffit.</li>
-        <li><strong>Bonnet personnalisable :</strong> indiquez le prénom ou le texte souhaité avant l’ajout au panier.</li>
+        <li><strong>Bonnet personnalisable :</strong> si vous le souhaitez, indiquez un prénom ou un texte avant l’ajout au panier ; c’est facultatif.</li>
       </ul>
     </div>
   </section>

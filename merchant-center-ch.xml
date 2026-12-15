@@ -663,25 +663,25 @@
       <g:product_type>Biscuits personnalisés &gt; Moto</g:product_type>
     </item>
     <item>
-      <g:id>magie-noel-pain-epices</g:id>
-      <title>Pain d’épices — Magie de Noël</title>
+      <g:id>magie-noel-pere-noel</g:id>
+      <title>Père Noël — Magie de Noël</title>
       <description>Opération de déstockage : les derniers biscuits de Noël décorés à la main, à prix réduit, dans la limite des stocks disponibles. Père Noël, sapin, flocon de neige, pain d’épices, et bonnets personnalisés au prénom de vos invités.</description>
-      <link>https://jolie-creation.com/collections/magie-noel#magie-noel-pain-epices</link>
-      <g:image_link>https://jolie-creation.com/images/collections/magie-noel/pain-epices-bonhomme-sachet-joyeux-noel.webp</g:image_link>
+      <link>https://jolie-creation.com/collections/magie-noel#magie-noel-pere-noel</link>
+      <g:image_link>https://jolie-creation.com/images/collections/magie-noel/pere-noel-sachet-joyeux-noel.webp</g:image_link>
       <g:condition>new</g:condition>
       <g:availability>in stock</g:availability>
-      <g:price>5.00 CHF</g:price>
+      <g:price>6.00 CHF</g:price>
       <g:brand>Jolie Création</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
       <g:google_product_category>Food, Beverages &amp; Tobacco &gt; Food Items &gt; Baked Goods &gt; Cookies</g:google_product_category>
       <g:product_type>Biscuits personnalisés &gt; Magie de Noël</g:product_type>
     </item>
     <item>
-      <g:id>magie-noel-bonnet</g:id>
-      <title>Bonnet de Noël personnalisable — Magie de Noël</title>
+      <g:id>magie-noel-pain-epices</g:id>
+      <title>Pain d’épices — Magie de Noël</title>
       <description>Opération de déstockage : les derniers biscuits de Noël décorés à la main, à prix réduit, dans la limite des stocks disponibles. Père Noël, sapin, flocon de neige, pain d’épices, et bonnets personnalisés au prénom de vos invités.</description>
-      <link>https://jolie-creation.com/collections/magie-noel#magie-noel-bonnet</link>
-      <g:image_link>https://jolie-creation.com/images/collections/magie-noel/biscuits-noel-bonnet-prenoms-personnalises-sachets.webp</g:image_link>
+      <link>https://jolie-creation.com/collections/magie-noel#magie-noel-pain-epices</link>
+      <g:image_link>https://jolie-creation.com/images/collections/magie-noel/pain-epices-bonhomme-sachet-joyeux-noel.webp</g:image_link>
       <g:condition>new</g:condition>
       <g:availability>in stock</g:availability>
       <g:price>5.00 CHF</g:price>
@@ -719,14 +719,14 @@
       <g:product_type>Biscuits personnalisés &gt; Magie de Noël</g:product_type>
     </item>
     <item>
-      <g:id>magie-noel-pere-noel</g:id>
-      <title>Père Noël — Magie de Noël</title>
+      <g:id>magie-noel-bonnet</g:id>
+      <title>Bonnet de Noël personnalisable — Magie de Noël</title>
       <description>Opération de déstockage : les derniers biscuits de Noël décorés à la main, à prix réduit, dans la limite des stocks disponibles. Père Noël, sapin, flocon de neige, pain d’épices, et bonnets personnalisés au prénom de vos invités.</description>
-      <link>https://jolie-creation.com/collections/magie-noel#magie-noel-pere-noel</link>
-      <g:image_link>https://jolie-creation.com/images/collections/magie-noel/pere-noel-sachet-joyeux-noel.webp</g:image_link>
+      <link>https://jolie-creation.com/collections/magie-noel#magie-noel-bonnet</link>
+      <g:image_link>https://jolie-creation.com/images/collections/magie-noel/biscuits-noel-bonnet-prenoms-personnalises-sachets.webp</g:image_link>
       <g:condition>new</g:condition>
       <g:availability>in stock</g:availability>
-      <g:price>6.00 CHF</g:price>
+      <g:price>5.00 CHF</g:price>
       <g:brand>Jolie Création</g:brand>
       <g:identifier_exists>no</g:identifier_exists>
       <g:google_product_category>Food, Beverages &amp; Tobacco &gt; Food Items &gt; Baked Goods &gt; Cookies</g:google_product_category>
