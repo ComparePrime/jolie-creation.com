@@ -106,7 +106,7 @@ def faits_hero(c, type_):
                 'Sans minimum de commande']
     if type_ == 'D':
         if c.get('destockage'):
-            return ['Déstockage : prix réduits, dernières pièces', 'Sans minimum de commande', 'Retrait sur place, livraison à convenir']
+            return ['Déstockage : prix réduits, dernières pièces', 'Sans minimum de commande', 'Retrait à 1565 Vallon, livraison à convenir']
         return ['Disponibilité limitée', 'Sans minimum de commande', 'Livraison à 9 CHF en Suisse']
     if type_ == 'C':
         return ['Sur devis, composé avec vous', 'Formes, couleurs et quantité sur mesure']
@@ -624,7 +624,27 @@ def section_noel(c):
         infos = '''        <li><strong>Disponibilité limitée.</strong> Les biscuits sont préparés en nombre restreint.</li>
         <li><strong>Livraison à 9 CHF</strong> en Suisse, quel que soit le montant de la commande. Retrait possible dans le canton de Fribourg.</li>
         <li><strong>Aucun minimum de commande :</strong> un seul biscuit suffit.</li>'''
-    return f'''{bloc_coffret}  <section id="produits" aria-labelledby="produits-title">
+    bloc_retrait = ''
+    if c.get('retraitSeul'):
+        bloc_retrait = '''  <section class="noel-retrait-section" aria-labelledby="retrait-titre">
+    <div class="wrap">
+      <div class="noel-retrait">
+        <div class="noel-retrait-texte">
+          <span class="noel-retrait-etiquette">Point de retrait</span>
+          <h2 id="retrait-titre">Retrait sur place à Vallon</h2>
+          <p class="noel-retrait-adresse"><strong>1565 Vallon</strong>, canton de Fribourg</p>
+          <p>Les biscuits Magie de Noël se retirent sur place. Selon votre code postal, une livraison peut s’organiser : écrivez-moi par message et je m’arrange avec vous.</p>
+        </div>
+        <div class="noel-retrait-actions">
+          <a class="btn btn-primary btn-small" href="https://www.google.com/maps/search/?api=1&amp;query=1565+Vallon+Suisse" target="_blank" rel="noopener">Voir sur Google Maps</a>
+          <a class="btn btn-ghost btn-small" href="https://api.whatsapp.com/send/?phone=41783127545&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">Écrire un message</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+'''
+    return f'''{bloc_coffret}{bloc_retrait}  <section id="produits" aria-labelledby="produits-title">
     <div class="wrap">
       <div class="section-head center section-head-mince">
         <span class="eyebrow" style="justify-content:center;">{etiquette}</span>

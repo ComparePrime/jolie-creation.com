@@ -273,9 +273,11 @@
     jauge.textContent = Panier.messageMinimum();
     jauge.className = 'recap-minimum' + (atteint ? ' atteint' : '');
 
-    document.getElementById('recap-mention').textContent =
-      'Vous choisissez la livraison ou le retrait à l’étape suivante. ' +
-      'Les frais de livraison éventuels sont confirmés séparément selon la destination.';
+    document.getElementById('recap-mention').textContent = Cat.lignesRetraitSeul(Panier.lire()).length
+      ? 'Les biscuits Magie de Noël se retirent à 1565 Vallon, dans le canton de Fribourg. ' +
+        'Selon votre code postal, une livraison peut s’organiser : écrivez-moi par message.'
+      : 'Vous choisissez la livraison ou le retrait à l’étape suivante. ' +
+        'Les frais de livraison éventuels sont confirmés séparément selon la destination.';
 
     var suite = document.getElementById('recap-suite');
     if (atteint) {

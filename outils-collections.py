@@ -138,7 +138,8 @@ def carte_saison(c, premier=False):
     # quantité ni de compte à rebours ici.
     phare = bool(c.get('stockLimite'))
     classe = 'boutique-vedette'
-    limite = '\n            <span class="boutique-vedette-limite">Disponibilité limitée</span>' if phare else ''
+    limite = ('\n            <span class="boutique-vedette-limite">Disponibilité limitée</span>'
+              '\n            <span class="boutique-vedette-retrait">Retrait sur place à Vallon (1565)</span>') if phare else ''
     bouton = ('Découvrir la collection' if phare
               else 'Voir les packages' if c['packagesSeuls'] else 'Découvrir')
     return f'''        <a class="{classe}" href="collections/{c['slug']}">
