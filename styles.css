@@ -3352,3 +3352,73 @@ a.blog-pastille:hover{ border-color: var(--gold); }
 .noel-retrait-texte p:last-child{ margin: 0; font-size: 15.5px; color: var(--ink-soft); }
 .noel-retrait-actions{ display: flex; flex-wrap: wrap; gap: 10px; }
 .boutique-vedette-retrait{ display: block; margin: -6px 0 12px; font-size: 14px; color: var(--ink-soft); }
+
+/* ============================================================
+   Panier latéral (tiroir)
+   ------------------------------------------------------------
+   Glisse depuis la droite ; fond légèrement assombri ; presque toute
+   la largeur sur mobile. Sans animation si le visiteur les a réduites.
+   ============================================================ */
+.tiroir-fond{
+  position: fixed; inset: 0; z-index: 1200; background: rgba(40, 28, 18, .42);
+  opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s;
+}
+.tiroir-fond.ouvert{ opacity: 1; visibility: visible; transition: opacity .3s ease; }
+.tiroir{
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 1201;
+  width: min(440px, 92vw); display: flex; flex-direction: column;
+  background: var(--paper); box-shadow: -24px 0 60px -28px rgba(40, 28, 18, .5);
+  transform: translateX(100%); visibility: hidden;
+  transition: transform .38s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .38s;
+}
+.tiroir.ouvert{ transform: translateX(0); visibility: visible; transition: transform .38s cubic-bezier(.22, 1, .36, 1); }
+body.tiroir-ouvert{ overflow: hidden; }
+@media (prefers-reduced-motion: reduce){
+  .tiroir-fond, .tiroir, .tiroir.ouvert, .tiroir-fond.ouvert{ transition: none; }
+}
+.tiroir-tete{ display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.tiroir-titre{ margin: 0; font-size: 22px; }
+.tiroir-nb{ font-family: var(--font-body); font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+.tiroir-croix{
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+  font-size: 24px; line-height: 1; color: var(--ink); cursor: pointer; transition: border-color .2s;
+}
+.tiroir-croix:hover{ border-color: var(--gold); }
+.tiroir-annonce{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tiroir-corps{ flex: 1; overflow-y: auto; padding: 6px 20px; overscroll-behavior: contain; }
+.tiroir-liste{ list-style: none; margin: 0; padding: 0; }
+.tiroir-ligne{ display: grid; grid-template-columns: 72px 1fr auto; gap: 6px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.tiroir-ligne:last-child{ border-bottom: 0; }
+.tiroir-vignette{ display: block; width: 72px; height: 72px; border-radius: 14px; overflow: hidden; background: var(--cream-deep); }
+.tiroir-vignette img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.tiroir-nom{ margin: 0; font-family: var(--font-display); font-size: 16px; line-height: 1.3; color: var(--ink); }
+.tiroir-detail{ margin: 2px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+.tiroir-prix{ margin: 2px 0 8px; font-size: 14px; color: var(--ink-soft); }
+.tiroir-montant{ font-family: var(--font-display); font-size: 16px; font-weight: 600; color: var(--gold-deep); white-space: nowrap; }
+.tiroir-actions{ display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tiroir-pas{ display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+.tiroir-pas button{ width: 34px; height: 34px; border: 0; background: transparent; font-size: 18px; color: var(--ink); cursor: pointer; border-radius: 50%; }
+.tiroir-pas button:hover:not([disabled]){ background: var(--cream); }
+.tiroir-pas button[disabled]{ opacity: .35; cursor: not-allowed; }
+.tiroir-qte{ min-width: 26px; text-align: center; font-size: 15px; font-weight: 500; }
+.tiroir-retirer{ border: 0; background: transparent; padding: 4px 2px; font-size: 13.5px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tiroir-retirer:hover{ color: var(--ink); }
+.tiroir-pied{ padding: 16px 20px 20px; border-top: 1px solid var(--line); background: #fff; }
+.tiroir-rang{ display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-bottom: 6px; color: var(--ink-soft); }
+.tiroir-rang.tiroir-total{ margin: 10px 0 12px; padding-top: 10px; border-top: 1px solid var(--line); font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--ink); }
+.tiroir-info-livraison{ margin: 0 0 14px; padding: 12px 14px; background: var(--cream); border: 1px solid var(--line); border-radius: 14px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+.tiroir-info-livraison p{ margin: 0; }
+.tiroir-info-livraison strong{ color: var(--gold-deep); }
+.tiroir-bravo{ color: var(--gold-deep); font-weight: 500; }
+.tiroir-sous{ margin-top: 8px !important; font-size: 13px; }
+.tiroir-jauge{ display: block; height: 6px; margin-top: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.tiroir-jauge-rempli{ display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold-light), var(--gold)); transition: width .4s ease; }
+.tiroir-minimum{ margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--gold-deep); }
+.tiroir-valider{ display: flex; width: 100%; justify-content: center; }
+.tiroir-continuer{ display: block; width: 100%; margin-top: 8px; padding: 10px; border: 0; background: transparent; font-size: 14.5px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tiroir-continuer:hover{ color: var(--ink); }
+.tiroir-secu{ display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 0; font-size: 12.5px; letter-spacing: .04em; color: var(--ink-soft); }
+.tiroir-secu svg{ width: 15px; height: 15px; }
+.tiroir-vide{ padding: 40px 6px; text-align: center; }
+.tiroir-vide-titre{ font-family: var(--font-display); font-size: 20px; color: var(--ink); margin: 0 0 6px; }
+.tiroir-vide p{ margin: 0 0 18px; color: var(--ink-soft); }
