@@ -285,16 +285,18 @@
         { "ref": "coffret", "nom": "Le coffret Magie de Noël", "prix": 2990, "stock": 18, "stockInitial": 20,
           "finOffre": "2026-12-06T23:59:59+01:00" }
       ],
+      /* « prixAvant » : l'ancien prix, affiché barré (« au lieu de »). Il ne
+         sert qu'à l'affichage : jamais au paiement, qui lit « prix ». */
       /* Déstockage : « stock » est le nombre de pièces restantes, écrit à
          la main quand la pâtissière le communique (absent = pas de chiffre
          connu : rien n'est affiché ni bloqué). À 0, le produit est
          « Épuisé » et ne s'achète plus ; les autres restent en vente. */
       "produits": [
-        { "ref": "pere-noel", "nom": "Père Noël", "prix": 600, "photo": "pere-noel-sachet-joyeux-noel.webp" },
-        { "ref": "pain-epices", "nom": "Pain d’épices", "prix": 500, "photo": "pain-epices-bonhomme-sachet-joyeux-noel.webp" },
-        { "ref": "flocon", "nom": "Flocon de neige", "prix": 500, "photo": "flocon-de-neige-sachet-joyeux-noel.webp" },
-        { "ref": "sapin", "nom": "Sapin de Noël", "prix": 500, "photo": "sapin-de-noel-sachet-joyeux-noel.webp" },
-        { "ref": "bonnet", "nom": "Bonnet de Noël personnalisable", "prix": 500, "photo": "biscuits-noel-bonnet-prenoms-personnalises-sachets.webp",
+        { "ref": "pere-noel", "nom": "Père Noël", "prix": 600, "prixAvant": 800, "photo": "pere-noel-sachet-joyeux-noel.webp" },
+        { "ref": "pain-epices", "nom": "Pain d’épices", "prix": 500, "prixAvant": 700, "photo": "pain-epices-bonhomme-sachet-joyeux-noel.webp" },
+        { "ref": "flocon", "nom": "Flocon de neige", "prix": 500, "prixAvant": 700, "photo": "flocon-de-neige-sachet-joyeux-noel.webp" },
+        { "ref": "sapin", "nom": "Sapin de Noël", "prix": 500, "prixAvant": 700, "photo": "sapin-de-noel-sachet-joyeux-noel.webp" },
+        { "ref": "bonnet", "nom": "Bonnet de Noël personnalisable", "prix": 500, "prixAvant": 700, "photo": "biscuits-noel-bonnet-prenoms-personnalises-sachets.webp",
           "perso": ["prenomOuTexte"] }
       ],
       "avis": [
