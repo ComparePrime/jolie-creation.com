@@ -684,6 +684,16 @@ const PRIX_TEMOINS = {
     ['boule', 'sucre-orge'].forEach((ref) => assert.strictEqual(Catalogue.article('magie-noel-' + ref), null, ref));
   });
 
+  await cas('Noël : l’ancien prix est affiché barré mais le paiement lit le prix réduit', () => {
+    const AVANT = { 'pere-noel': 800, 'pain-epices': 700, 'flocon': 700, 'sapin': 700, 'bonnet': 700 };
+    Object.keys(AVANT).forEach((ref) => {
+      const a = Catalogue.article('magie-noel-' + ref);
+      assert.strictEqual(a.prixAvant, AVANT[ref], ref);
+      assert.ok(a.prixAvant > a.prix, ref);
+      assert.strictEqual(Catalogue.prixUnitaire(a, false), a.prix, ref);
+    });
+  });
+
   await cas('Noël : plus de coffret en vente, la collection reste sans minimum', () => {
     assert.strictEqual(Catalogue.article('magie-noel-pack-coffret'), null);
     assert.deepStrictEqual(noel.packages, []);

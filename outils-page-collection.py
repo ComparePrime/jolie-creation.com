@@ -418,7 +418,12 @@ def carte_produit(p, destockage=False):
             mention_stock = f'<span class="produit-stock">Plus que {stock} disponible{"s" if stock > 1 else ""}</span>'
         else:
             mention_stock = '<span class="produit-stock">Dernières pièces disponibles</span>'
-    badge_reduit = '<span class="produit-reduit">Prix réduit</span>' if destockage and not epuise else ''
+    # Ancien prix barré : affichage seulement, le paiement lit toujours « prix ».
+    avant = p.get('prixAvant')
+    if destockage and not epuise and avant and avant > p['prix']:
+        badge_reduit = f' <span class="produit-avant">au lieu de <s>{chf(avant)}</s></span>'
+    else:
+        badge_reduit = ''
     note_perso = ('\n            <p class="produit-perso-note">Personnalisation obligatoire : à renseigner avant l’ajout au panier.</p>'
                   if p.get('persoRequis') else '')
 

@@ -3335,3 +3335,5 @@ a.blog-pastille:hover{ border-color: var(--gold); }
 .reception-note a{ color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
 .reception-option.est-indisponible{ opacity: .5; cursor: not-allowed; }
 .reception-option.est-indisponible input{ cursor: not-allowed; }
+.produit-avant{ display: block; margin-top: 2px; font-family: var(--font-body); font-size: 13.5px; font-weight: 400; color: var(--ink-soft); }
+.produit-avant s{ text-decoration-thickness: 1px; }
