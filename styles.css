@@ -3328,3 +3328,10 @@ a.blog-pastille:hover{ border-color: var(--gold); }
 .produit-stock.est-epuise{ color: var(--noel-bordeaux, #8a2a2a); font-weight: 500; }
 .produit-carte.est-epuise .produit-photo{ opacity: .55; }
 .produit-carte.est-epuise .choix-pas{ opacity: .5; pointer-events: none; }
+
+/* Paiement : un panier Magie de Noël se retire sur place ; la livraison
+   se convient par message selon le code postal. */
+.reception-note{ margin: 12px 0 0; padding: 12px 16px; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+.reception-note a{ color: var(--gold-deep); text-decoration: underline; text-underline-offset: 3px; }
+.reception-option.est-indisponible{ opacity: .5; cursor: not-allowed; }
+.reception-option.est-indisponible input{ cursor: not-allowed; }

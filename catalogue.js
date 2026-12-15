@@ -273,7 +273,7 @@
       "saison": true,
       "venteAUnite": true,
       "sansMinimum": true,
-      "forfaitLivraison": 900,
+      "retraitSeul": true,
       "stockLimite": true,
       "destockage": true,
       "packages": [],
@@ -1025,6 +1025,17 @@
     return forfait;
   }
 
+  /* Les articles qui ne se livrent pas en ligne (Magie de Noël, déstockage :
+     retrait sur place, ou livraison à convenir par message selon le code
+     postal). Un panier qui en contient se règle en retrait. */
+  function lignesRetraitSeul(lignes) {
+    return (lignes || []).filter(function (l) {
+      var a = article(l && l.id);
+      var c = a && PAR_COLLECTION[a.collectionId];
+      return !!(c && c.retraitSeul && biscuitsLigne(l) > 0);
+    }).map(function (l) { return article(l.id); });
+  }
+
   function fraisLivraison(payable, mode, pays, lignes) {
     if (mode !== 'livraison' || pays !== 'Suisse') return 0;
     var forfait = forfaitLivraison(lignes);
@@ -1150,6 +1161,7 @@
     packagesHorsZone: packagesHorsZone,
     fraisLivraison: fraisLivraison,
     forfaitLivraison: forfaitLivraison,
+    lignesRetraitSeul: lignesRetraitSeul,
     offreTerminee: offreTerminee,
     lignesOffreTerminee: lignesOffreTerminee,
     personnalisationManquante: personnalisationManquante,
