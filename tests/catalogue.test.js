@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 /* Vérifie le catalogue et la fonction de paiement sans appeler SumUp :
    c'est elle qui décide du montant réellement débité, elle mérite d'être
    testée sans dépendre du réseau ni d'un compte marchand.
@@ -114,7 +116,7 @@ const PRIX_TEMOINS = {
     });
     const biscuits = Catalogue.ARTICLES.filter((a) => a.categorie === 'biscuit');
     assert.strictEqual(biscuits.length, 139);
-    assert.strictEqual(Catalogue.ARTICLES.length, 146);   // 139 biscuits + 7 packages (Noël : 5 biscuits + le coffret)
+    assert.strictEqual(Catalogue.ARTICLES.length, 145);   // 139 biscuits + 6 packages (Noël : 5 biscuits, plus de coffret)
   });
 
   await cas('les prix témoins sont exacts', () => {
@@ -629,7 +631,7 @@ const PRIX_TEMOINS = {
         c.id + ' : une collection classique ne se vend pas en package');
     });
     const avecPackages = Catalogue.COLLECTIONS.filter((c) => (c.packages || []).length);
-    assert.deepStrictEqual(avecPackages.map((c) => c.id), ['magie-noel', 'automne', 'frissons-halloween']);
+    assert.deepStrictEqual(avecPackages.map((c) => c.id), ['automne', 'frissons-halloween']);
   });
 
   /* ---------- Frais de livraison ---------- */
@@ -664,46 +666,47 @@ const PRIX_TEMOINS = {
     assert.ok(r.code === 502, 'attendu 502 (SumUp injoignable), reçu ' + r.code + ' : ' + JSON.stringify(r.corps));
   });
 
-  /* ---------- Magie de Noël ---------- */
+  /* ---------- Magie de Noël : opération de déstockage ---------- */
   const noel = Catalogue.collection('magie-noel');
-  const coffret = Catalogue.article('magie-noel-pack-coffret');
-  const PRIX_NOEL = { 'pere-noel': 700, 'sapin': 700, 'bonnet': 650, 'boule': 600, 'sucre-orge': 600 };
-
+  const PRIX_NOEL = { 'pain-epices': 500, 'bonnet': 500, 'flocon': 500, 'sapin': 500, 'pere-noel': 600 };
   const maintenantReel = Date.now;
-  const a_l_heure = (iso, fn) => async () => {
-    Date.now = () => Date.parse(iso);
-    try { await fn(); } finally { Date.now = maintenantReel; }
-  };
-  const AVANT_FIN = '2026-11-20T10:00:00+01:00';
-  const APRES_FIN = '2026-12-07T00:00:01+01:00';
+  const BONNET_OK = { id: 'magie-noel-bonnet', qte: 1, details: { prenomOuTexte: 'Léa' } };
+  const PAYS = { reception: 'livraison', pays: 'Suisse' };
 
-  await cas('Noël : les cinq biscuits ont les bons prix', () => {
+  await cas('Noël : les cinq biscuits du déstockage ont les bons prix', () => {
     assert.strictEqual(noel.produits.length, 5);
     Object.keys(PRIX_NOEL).forEach((ref) => {
       assert.strictEqual(Catalogue.article('magie-noel-' + ref).prix, PRIX_NOEL[ref], ref);
     });
     assert.strictEqual(noel.produits.map((p) => p.nom).join('|'),
-      'Père Noël|Sapin|Bonnet de Noël personnalisé|Boule de Noël|Sucre d’orge');
+      'Pain d’épices|Bonnet de Noël personnalisable|Flocon de neige|Sapin de Noël|Père Noël');
+    // Les produits retirés ne se vendent plus.
+    ['boule', 'sucre-orge'].forEach((ref) => assert.strictEqual(Catalogue.article('magie-noel-' + ref), null, ref));
   });
 
-  await cas('Noël : le coffret coûte 29.90 CHF, contient les cinq biscuits, économie de 2.60 CHF', () => {
-    assert.strictEqual(coffret.prix, 2990);
-    assert.strictEqual(coffret.nom, 'Le coffret Magie de Noël');
-    assert.strictEqual(coffret.biscuits, 5);
-    assert.deepStrictEqual(coffret.composition.map((x) => x.ref + 'x' + x.qte),
-      ['pere-noelx1', 'sapinx1', 'bonnetx1', 'boulex1', 'sucre-orgex1']);
-    assert.strictEqual(coffret.prixSepare, 3250);
-    assert.strictEqual(coffret.economie, 260);
-    assert.strictEqual(Catalogue.formater(coffret.economie), '2.60 CHF');
-  });
-
-  await cas('Noël : une seule collection du moment « sans minimum », livraison 9 CHF, stock initial 20', () => {
+  await cas('Noël : plus de coffret en vente, la collection reste sans minimum', () => {
+    assert.strictEqual(Catalogue.article('magie-noel-pack-coffret'), null);
+    assert.deepStrictEqual(noel.packages, []);
     assert.strictEqual(noel.venteAUnite, true);
+    assert.strictEqual(noel.destockage, true);
     assert.strictEqual(noel.packagesSeuls, false);
-    assert.strictEqual(coffret.stockInitial, 20);   // « stock » est le restant, mis à jour à la main
-    // Aucun stock inventé pour les biscuits individuels.
+  });
+
+  await cas('Noël : chaque photo existe et porte le produit correspondant', () => {
+    noel.produits.forEach((p) => {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', p.image)), p.ref + ' : ' + p.image);
+      assert.ok(p.image.endsWith('.webp'), p.ref);
+    });
+    assert.ok(Catalogue.article('magie-noel-pere-noel').image.includes('pere-noel'));
+    assert.ok(Catalogue.article('magie-noel-sapin').image.includes('sapin'));
+    assert.ok(Catalogue.article('magie-noel-flocon').image.includes('flocon'));
+    assert.ok(Catalogue.article('magie-noel-pain-epices').image.includes('pain-epices'));
+    assert.ok(Catalogue.article('magie-noel-bonnet').image.includes('bonnet'));
+  });
+
+  await cas('Noël : aucun stock inventé — absent tant que la pâtissière ne le communique pas', () => {
     noel.produits.forEach((p) => assert.strictEqual(p.stock, undefined, p.ref));
-    assert.strictEqual(Catalogue.packagesDisponibles(coffret.id, {}), coffret.stock);
+    assert.deepStrictEqual(Catalogue.depassementsStock([{ id: 'magie-noel-sapin', qte: 99 }], {}), []);
   });
 
   await cas('Noël : le bonnet exige sa personnalisation, les autres non', () => {
@@ -712,41 +715,29 @@ const PRIX_TEMOINS = {
     assert.strictEqual(bonnet.champs.length, 1);
     assert.strictEqual(Catalogue.personnalisationManquante([{ id: bonnet.id, qte: 1 }]).length, 1);
     assert.strictEqual(Catalogue.personnalisationManquante([{ id: bonnet.id, qte: 1, details: { prenomOuTexte: '  ' } }]).length, 1);
-    assert.strictEqual(Catalogue.personnalisationManquante([{ id: bonnet.id, qte: 1, details: { prenomOuTexte: 'Léa' } }]).length, 0);
+    assert.strictEqual(Catalogue.personnalisationManquante([BONNET_OK]).length, 0);
     assert.strictEqual(Catalogue.personnalisationManquante([{ id: 'magie-noel-sapin', qte: 1 }]).length, 0);
   });
 
-  await cas('Noël : le coffret exige la personnalisation de son bonnet', () => {
-    assert.strictEqual(coffret.persoRequis, true);
-    assert.strictEqual(coffret.champs.length, 1);
-    assert.strictEqual(Catalogue.personnalisationManquante([{ id: coffret.id, qte: 1 }]).length, 1);
-    assert.strictEqual(Catalogue.personnalisationManquante([{ id: coffret.id, qte: 1, details: { bonnet: 'Léa' } }]).length, 0);
-    // Deux coffrets avec deux prénoms : l'exigence vaut pour chaque ligne.
-    assert.strictEqual(Catalogue.personnalisationManquante([
-      { id: coffret.id, qte: 1, details: { bonnet: 'Léa' } }, { id: coffret.id, qte: 1 }]).length, 1);
-  });
-
-  await cas('Noël : pas de minimum de douze, coffret ou biscuit seul, ou mélangés', () => {
-    [[{ id: 'magie-noel-sapin', qte: 1 }], [{ id: coffret.id, qte: 1 }],
-     [{ id: coffret.id, qte: 2 }, { id: 'magie-noel-boule', qte: 3 }]].forEach((p) => {
+  await cas('Noël : pas de minimum de douze, un seul biscuit suffit', () => {
+    [[{ id: 'magie-noel-sapin', qte: 1 }], [BONNET_OK, { id: 'magie-noel-flocon', qte: 2 }]].forEach((p) => {
       assert.strictEqual(Catalogue.minimumRequis(p), 0);
       assert.strictEqual(Catalogue.lignesHorsVente(p).length, 0);
     });
-    // Les biscuits classiques gardent leurs douze.
+    // Les biscuits classiques gardent leurs douze, Noël ne les remplace pas.
     const mixte = [{ id: 'magie-noel-sapin', qte: 12 }, { id: 'moto-vroom', qte: 5 }];
     assert.strictEqual(Catalogue.biscuitsIndividuels(mixte), 5);
     assert.strictEqual(Catalogue.minimumRequis(mixte), 12);
   });
 
   await cas('Noël : livraison forfaitaire de 9 CHF, jamais offerte, comptée une seule fois', () => {
-    const pk = [{ id: coffret.id, qte: 1 }];
-    assert.strictEqual(Catalogue.fraisLivraison(2990, 'livraison', 'Suisse', pk), 900);
-    assert.strictEqual(Catalogue.fraisLivraison(99999, 'livraison', 'Suisse', pk), 900);
+    const l = [{ id: 'magie-noel-sapin', qte: 1 }];
+    assert.strictEqual(Catalogue.fraisLivraison(500, 'livraison', 'Suisse', l), 900);
     assert.strictEqual(Catalogue.fraisLivraison(99999, 'livraison', 'Suisse', [{ id: 'magie-noel-sapin', qte: 50 }]), 900);
-    const mixte = pk.concat([{ id: 'automne-pack-gourmande', qte: 5 }]);
+    const mixte = l.concat([{ id: 'automne-pack-gourmande', qte: 5 }]);
     assert.strictEqual(Catalogue.fraisLivraison(40000, 'livraison', 'Suisse', mixte), 900);
-    assert.strictEqual(Catalogue.fraisLivraison(2990, 'retrait', 'Suisse', pk), 0);
-    assert.strictEqual(Catalogue.fraisLivraison(2990, 'livraison', 'France', pk), 0);
+    assert.strictEqual(Catalogue.fraisLivraison(500, 'retrait', 'Suisse', l), 0);
+    assert.strictEqual(Catalogue.fraisLivraison(500, 'livraison', 'France', l), 0);
   });
 
   await cas('les autres collections gardent la livraison offerte dès 150 CHF', () => {
@@ -764,82 +755,53 @@ const PRIX_TEMOINS = {
     assert.strictEqual(Catalogue.stockDeclare('automne-pack-essentiel'), null);
   });
 
-  await cas('la date limite : 6 décembre 2026, 23 h 59 min 59 s, heure suisse', () => {
-    assert.strictEqual(new Date(coffret.finOffreMs).toISOString(), '2026-12-06T22:59:59.000Z');
-    assert.strictEqual(Catalogue.offreTerminee(coffret, Date.parse('2026-12-06T23:59:59+01:00')), false);
-    assert.strictEqual(Catalogue.offreTerminee(coffret, Date.parse('2026-12-07T00:00:00+01:00')), true);
-    assert.strictEqual(Catalogue.offreTerminee(Catalogue.article('automne-pack-essentiel'), Date.parse('2030-01-01')), false);
+  await cas('la date limite d’un article : passé la date, il ne se commande plus', () => {
+    const fin = Date.parse('2026-12-06T23:59:59+01:00');
+    const art = { finOffreMs: fin };
+    assert.strictEqual(Catalogue.offreTerminee(art, fin), false);
+    assert.strictEqual(Catalogue.offreTerminee(art, fin + 1000), true);
+    assert.strictEqual(Catalogue.offreTerminee(Catalogue.article('magie-noel-sapin'), Date.parse('2030-01-01')), false);
   });
 
-  await cas('stock partagé : le coffret et les biscuits se décomptent sur le même stock', () => {
+  await cas('stock par produit : à zéro, seul ce produit est bloqué', () => {
     const sapin = Catalogue.article('magie-noel-sapin');
-    sapin.stock = 5;
     try {
-      // 2 coffrets = 2 sapins ; + 3 à l'unité = 5 : pile le stock.
-      assert.deepStrictEqual(Catalogue.depassementsStock([{ id: coffret.id, qte: 2 }, { id: sapin.id, qte: 3 }], {}), []);
-      assert.strictEqual(Catalogue.depassementsStock([{ id: coffret.id, qte: 2 }, { id: sapin.id, qte: 4 }], {}).length, 1);
-      assert.strictEqual(Catalogue.packagesDisponibles(coffret.id, { 'magie-noel-sapin': 4 }), 1);
+      sapin.stock = 0;
+      assert.strictEqual(Catalogue.depassementsStock([{ id: sapin.id, qte: 1 }], {}).length, 1);
+      assert.deepStrictEqual(Catalogue.depassementsStock([{ id: 'magie-noel-flocon', qte: 3 }, { id: 'magie-noel-pere-noel', qte: 1 }], {}), []);
+      sapin.stock = 3;
+      assert.deepStrictEqual(Catalogue.depassementsStock([{ id: sapin.id, qte: 3 }], {}), []);
+      assert.strictEqual(Catalogue.depassementsStock([{ id: sapin.id, qte: 4 }], {}).length, 1);
     } finally { delete sapin.stock; }
   });
 
-  /* ---------- Le serveur de paiement et le coffret ---------- */
-  const BONNET_OK = { id: 'magie-noel-bonnet', qte: 1, details: { prenomOuTexte: 'Léa' } };
-  const PAYS = { reception: 'livraison', pays: 'Suisse' };
-
-  await cas('serveur : un seul coffret, un seul biscuit, ou un mélange sont acceptés (502 = SumUp injoignable)', a_l_heure(AVANT_FIN, async () => {
-    for (const lignes of [[{ id: coffret.id, qte: 1, details: { bonnet: 'Léa' } }], [{ id: 'magie-noel-sapin', qte: 1 }],
-      [{ id: coffret.id, qte: 1, details: { bonnet: 'Léa' } }, BONNET_OK, { id: 'magie-noel-boule', qte: 2 }]]) {
+  /* ---------- Le serveur de paiement et le déstockage ---------- */
+  await cas('serveur : un seul biscuit de Noël, ou un mélange, sont acceptés (502 = SumUp injoignable)', async () => {
+    for (const lignes of [[{ id: 'magie-noel-sapin', qte: 1 }], [BONNET_OK, { id: 'magie-noel-pere-noel', qte: 2 }],
+      [{ id: 'magie-noel-flocon', qte: 1 }, { id: 'automne-pack-essentiel', qte: 1 }]]) {
       const r = await appeler({ lignes, client: PAYS }, AVEC_CLES);
       assert.strictEqual(r.code, 502, JSON.stringify(r.corps));
     }
-  }));
+  });
 
-  await cas('serveur : le coffret sans prénom de bonnet est refusé, avec prénom accepté', a_l_heure(AVANT_FIN, async () => {
-    const sans = await appeler({ lignes: [{ id: coffret.id, qte: 1 }], client: PAYS }, AVEC_CLES);
-    assert.strictEqual(sans.code, 400);
-    assert.strictEqual(sans.corps.erreur, 'personnalisation_manquante');
-    const avec = await appeler({ lignes: [{ id: coffret.id, qte: 1, details: { bonnet: 'Léa' } }], client: PAYS }, AVEC_CLES);
-    assert.strictEqual(avec.code, 502);
-  }));
-
-  await cas('serveur : le bonnet sans personnalisation est refusé', a_l_heure(AVANT_FIN, async () => {
+  await cas('serveur : le bonnet sans personnalisation est refusé', async () => {
     const r = await appeler({ lignes: [{ id: 'magie-noel-bonnet', qte: 1 }], client: PAYS }, AVEC_CLES);
     assert.strictEqual(r.code, 400);
     assert.strictEqual(r.corps.erreur, 'personnalisation_manquante');
-  }));
+  });
 
-  await cas('serveur : le coffret est refusé après le 6 décembre 2026', a_l_heure(APRES_FIN, async () => {
-    const r = await appeler({ lignes: [{ id: coffret.id, qte: 1, details: { bonnet: 'Léa' } }], client: PAYS }, AVEC_CLES);
-    assert.strictEqual(r.code, 410);
-    assert.strictEqual(r.corps.erreur, 'offre_terminee');
-  }));
-
-  await cas('serveur : le coffret est refusé quand le stock est à zéro ou dépassé', a_l_heure(AVANT_FIN, async () => {
-    const lignes = (n) => [{ id: coffret.id, qte: n, details: { bonnet: 'Léa' } }];
-    const stock = coffret.stock;
+  await cas('serveur : un produit épuisé est refusé, les autres restent achetables', async () => {
+    const sapin = Catalogue.article('magie-noel-sapin');
     try {
-      coffret.stock = 3;
-      assert.strictEqual((await appeler({ lignes: lignes(4), client: PAYS }, AVEC_CLES)).code, 409);
-      assert.strictEqual((await appeler({ lignes: lignes(3), client: PAYS }, AVEC_CLES)).code, 502);   // 502 : accepté, SumUp injoignable
-      coffret.stock = 0;
-      const r = await appeler({ lignes: lignes(1), client: PAYS }, AVEC_CLES);
+      sapin.stock = 0;
+      const r = await appeler({ lignes: [{ id: sapin.id, qte: 1 }], client: PAYS }, AVEC_CLES);
       assert.strictEqual(r.code, 409);
       assert.strictEqual(r.corps.erreur, 'stock_insuffisant');
-      // Un biscuit seul reste commandable : son stock n'est pas limité.
-      assert.strictEqual((await appeler({ lignes: [{ id: 'magie-noel-sapin', qte: 1 }], client: PAYS }, AVEC_CLES)).code, 502);
-    } finally { coffret.stock = stock; }
-  }));
-
-  await cas('le stock du coffret se règle à la main dans le catalogue', () => {
-    assert.strictEqual(coffret.stockInitial, 20);
-    assert.ok(coffret.stock >= 0 && coffret.stock <= coffret.stockInitial);
-    const stock = coffret.stock;
-    try {
-      coffret.stock = 17;
-      assert.strictEqual(Catalogue.packagesDisponibles(coffret.id, {}), 17);
-      coffret.stock = 0;
-      assert.strictEqual(Catalogue.packagesDisponibles(coffret.id, {}), 0);
-    } finally { coffret.stock = stock; }
+      assert.strictEqual((await appeler({ lignes: [{ id: 'magie-noel-flocon', qte: 1 }], client: PAYS }, AVEC_CLES)).code, 502);
+      sapin.stock = 2;
+      assert.strictEqual((await appeler({ lignes: [{ id: sapin.id, qte: 3 }], client: PAYS }, AVEC_CLES)).code, 409);
+      assert.strictEqual((await appeler({ lignes: [{ id: sapin.id, qte: 2 }], client: PAYS }, AVEC_CLES)).code, 502);
+    } finally { delete sapin.stock; }
   });
 
   await cas('serveur : un autre collection ne dépend d’aucun stockage', async () => {

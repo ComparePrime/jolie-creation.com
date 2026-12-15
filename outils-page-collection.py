@@ -105,6 +105,8 @@ def faits_hero(c, type_):
         return [f'{n} package{"s" if n > 1 else ""} au choix, composé{"s" if n > 1 else ""} d’avance',
                 'Sans minimum de commande']
     if type_ == 'D':
+        if c.get('destockage'):
+            return ['Déstockage : prix réduits, dernières pièces', 'Sans minimum de commande', 'Livraison à 9 CHF en Suisse']
         return ['Disponibilité limitée', 'Sans minimum de commande', 'Livraison à 9 CHF en Suisse']
     if type_ == 'C':
         return ['Sur devis, composé avec vous', 'Formes, couleurs et quantité sur mesure']
@@ -399,10 +401,24 @@ def champ_html(champ, prefixe, attribut, requis=False):
             </div>'''
 
 
-def carte_produit(p):
+def carte_produit(p, destockage=False):
     champs = p.get('champs') or []
     option = p.get('option')
     badge = '<span class="choix-badge">Personnalisable</span>' if (champs or option) else ''
+    # Stock réel, écrit à la main dans catalogue.js (« stock ») : absent = pas de
+    # chiffre connu, rien n'est affiché ; 0 = épuisé, achat bloqué pour ce
+    # produit seulement. Aucun compteur n'est jamais inventé.
+    stock = p.get('stock')
+    epuise = stock is not None and stock <= 0
+    mention_stock = ''
+    if destockage:
+        if epuise:
+            mention_stock = '<span class="produit-stock est-epuise">Épuisé</span>'
+        elif stock is not None and stock <= 5:
+            mention_stock = f'<span class="produit-stock">Plus que {stock} disponible{"s" if stock > 1 else ""}</span>'
+        else:
+            mention_stock = '<span class="produit-stock">Dernières pièces disponibles</span>'
+    badge_reduit = '<span class="produit-reduit">Prix réduit</span>' if destockage and not epuise else ''
     note_perso = ('\n            <p class="produit-perso-note">Personnalisation obligatoire : à renseigner avant l’ajout au panier.</p>'
                   if p.get('persoRequis') else '')
 
@@ -430,19 +446,19 @@ def carte_produit(p):
             </label>{zone_option}
           </div>'''
 
-    return f'''        <article class="produit-carte" id="{e(p['id'])}" data-produit-carte="{e(p['id'])}">
+    return f'''        <article class="produit-carte{' est-epuise' if epuise else ''}" id="{e(p['id'])}" data-produit-carte="{e(p['id'])}">
           <div class="produit-photo">
             <img src="/{e(p['image'])}" alt="{e(p['nom'])}" loading="lazy" decoding="async" width="600" height="600">
           </div>
           <div class="produit-corps">
             <h3 class="produit-nom">{e(p['nom'])}{badge}</h3>
-            <span class="produit-prix">{chf(p['prix'])}</span>{note_perso}{perso}
+            <span class="produit-prix">{chf(p['prix'])}{badge_reduit}</span>{mention_stock}{note_perso}{perso}
             <div class="choix-pas">
               <button type="button" data-role="moins" aria-label="Retirer un {e(p['nom'])}">&minus;</button>
               <input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Nombre de {e(p['nom'])}">
               <button type="button" data-role="plus" aria-label="Ajouter un {e(p['nom'])}">+</button>
             </div>
-            <button type="button" class="btn btn-primary produit-ajouter">Ajouter au panier</button>
+            <button type="button" class="btn btn-primary produit-ajouter"{' disabled aria-disabled="true"' if epuise else ''}>{'Épuisé' if epuise else 'Ajouter au panier'}</button>
           </div>
         </article>'''
 
@@ -570,37 +586,46 @@ def coffret_noel(c, pk):
 
 
 def section_noel(c):
-    """Type D : le coffret en vedette, puis les biscuits à l'unité et les
-    informations pratiques. Chaque article suit le même principe : prix
-    confirmé → carte d'achat ; sinon → « à venir »."""
+    """Type D : le coffret en vedette (s'il y en a un à vendre), puis les
+    biscuits à l'unité et les informations pratiques. Un article sans prix
+    confirmé n'est jamais vendu : carte « à venir »."""
+    destock = bool(c.get('destockage'))
     pk_prets = [pk for pk in c.get('packages') or [] if isinstance(pk.get('prix'), (int, float))]
+    bloc_coffret = ''
     if pk_prets:
-        bloc_pk = coffret_noel(c, pk_prets[0])
-    else:
-        bloc_pk = '      <div class="produit-grille">\n' + carte_attente(
-            'Package de Noël — 4 biscuits',
-            'Composition et prix à venir. Un package se commande seul, sans minimum.') + '\n      </div>'
-    cartes_p = '\n\n'.join(carte_produit(p) for p in c['produits'])
-    if not cartes_p:
-        cartes_p = carte_attente('Biscuits de Noël à l’unité',
-                                 'Modèles et prix à venir. Chaque biscuit se commandera à l’unité, sans minimum.')
-    return f'''  <section id="package" aria-labelledby="package-title">
+        bloc_coffret = f'''  <section id="package" aria-labelledby="package-title">
     <div class="wrap">
       <div class="section-head center section-head-mince">
         <span class="eyebrow" style="justify-content:center;">Le coffret</span>
         <h2 id="package-title" class="noel-titre-cache">Cinq biscuits, un seul coffret</h2>
       </div>
-{bloc_pk}
+{coffret_noel(c, pk_prets[0])}
     </div>
   </section>
 
-  <section id="produits" aria-labelledby="produits-title">
+'''
+    cartes_p = '\n\n'.join(carte_produit(p, destock) for p in c['produits'])
+    if not cartes_p:
+        cartes_p = carte_attente('Biscuits de Noël à l’unité',
+                                 'Modèles et prix à venir. Chaque biscuit se commandera à l’unité, sans minimum.')
+    if destock:
+        etiquette, titre = 'Déstockage', 'Les derniers biscuits de Noël'
+        infos = '''        <li><strong>Dernières pièces à prix réduit.</strong> Opération de déstockage : les quantités sont limitées, et un biscuit épuisé ne se commande plus.</li>
+        <li><strong>Livraison à 9 CHF</strong> en Suisse, quel que soit le montant de la commande. Retrait possible dans le canton de Fribourg.</li>
+        <li><strong>Aucun minimum de commande :</strong> un seul biscuit suffit.</li>
+        <li><strong>Bonnet personnalisable :</strong> indiquez le prénom ou le texte souhaité avant l’ajout au panier.</li>'''
+    else:
+        etiquette, titre = 'À l’unité', 'Les biscuits de Noël'
+        infos = '''        <li><strong>Disponibilité limitée.</strong> Les biscuits sont préparés en nombre restreint.</li>
+        <li><strong>Livraison à 9 CHF</strong> en Suisse, quel que soit le montant de la commande. Retrait possible dans le canton de Fribourg.</li>
+        <li><strong>Aucun minimum de commande :</strong> un seul biscuit suffit.</li>'''
+    return f'''{bloc_coffret}  <section id="produits" aria-labelledby="produits-title">
     <div class="wrap">
       <div class="section-head center section-head-mince">
-        <span class="eyebrow" style="justify-content:center;">À l’unité</span>
-        <h2 id="produits-title" class="noel-titre-cache">Les biscuits de Noël</h2>
+        <span class="eyebrow" style="justify-content:center;">{etiquette}</span>
+        <h2 id="produits-title" class="noel-titre-cache">{titre}</h2>
       </div>
-      <div class="produit-grille">
+      <div class="produit-grille produit-grille-noel">
 {cartes_p}
       </div>
     </div>
@@ -613,10 +638,7 @@ def section_noel(c):
         <h2 id="infos-title" class="noel-titre-cache">Informations pratiques</h2>
       </div>
       <ul class="infos-pratiques">
-        <li><strong>Disponibilité limitée.</strong> Le coffret est limité à 20 exemplaires ; les biscuits sont préparés en nombre restreint.</li>
-        <li><strong>Livraison à 9 CHF</strong> en Suisse, quel que soit le montant de la commande. Retrait possible dans le canton de Fribourg.</li>
-        <li><strong>Aucun minimum de commande :</strong> un coffret ou un seul biscuit suffit.</li>
-        <li><strong>Offre valable jusqu’au 6 décembre 2026</strong> pour le coffret Magie de Noël.</li>
+{infos}
       </ul>
     </div>
   </section>'''
@@ -824,7 +846,7 @@ def page(c):
     </div>
   </section>
 </main>
-{pied_page().replace('<script src="/script.js"></script>', '<script src="/script.js"></script>' + chr(10) + '<script src="/noel.js"></script>') if type_ == 'D' else pied_page()}
+{pied_page().replace('<script src="/script.js"></script>', '<script src="/script.js"></script>' + chr(10) + '<script src="/noel.js"></script>') if type_ == 'D' and c.get('packages') else pied_page()}
 </body>
 </html>
 '''

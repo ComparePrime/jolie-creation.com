@@ -268,37 +268,34 @@
       "id": "magie-noel",
       "nom": "Magie de Noël",
       "occasion": "Noël",
-      "description": "Des biscuits de Noël décorés entièrement à la main, pour une touche de magie et de gourmandise sur vos fêtes. Les bonnets se personnalisent au prénom de vos invités et font de jolis marque-places gourmands pour la table du réveillon. À offrir en coffret de cinq biscuits ou à l’unité, en quantités limitées.",
-      "alt": "Coffret de cinq biscuits de Noël décorés à la main : Père Noël, sapin, bonnet personnalisé, boule et sucre d’orge",
+      "description": "Opération de déstockage : les derniers biscuits de Noël décorés à la main, à prix réduit, dans la limite des stocks disponibles. Père Noël, sapin, flocon de neige, pain d’épices, et bonnets personnalisés au prénom de vos invités.",
+      "alt": "Quatre biscuits bonnets de Noël personnalisés aux prénoms Thomas, Fabi, Anne et Christian, emballés en sachets sur un set tressé",
       "saison": true,
       "venteAUnite": true,
       "sansMinimum": true,
       "forfaitLivraison": 900,
       "stockLimite": true,
-      "photoPrincipale": "coffret-biscuits-noel-5-pieces.webp",
-      "packages": [
-        { "ref": "coffret", "nom": "Le coffret Magie de Noël", "prix": 2990,
-          "photo": "coffret-biscuits-noel-5-pieces.webp",
-          "stock": 18,
-          "stockInitial": 20,
-          "perso": ["bonnet"], "persoRequis": true,
-          "finOffre": "2026-12-06T23:59:59+01:00",
-          "resume": "Les cinq biscuits de la collection, réunis dans un coffret prêt à offrir.",
-          "composition": [
-            { "ref": "pere-noel", "qte": 1 },
-            { "ref": "sapin", "qte": 1 },
-            { "ref": "bonnet", "qte": 1 },
-            { "ref": "boule", "qte": 1 },
-            { "ref": "sucre-orge", "qte": 1 }
-          ] }
+      "destockage": true,
+      "packages": [],
+      "photoPrincipale": "biscuits-noel-bonnet-prenoms-personnalises-sachets.webp",
+      /* Le coffret de cinq biscuits (29.90 CHF, offre close le 6 décembre
+         2026) n'est plus en vente : deux de ses biscuits ne sont plus
+         proposés. Sa définition est gardée ici, non traitée. */
+      "packagesTermines": [
+        { "ref": "coffret", "nom": "Le coffret Magie de Noël", "prix": 2990, "stock": 18, "stockInitial": 20,
+          "finOffre": "2026-12-06T23:59:59+01:00" }
       ],
+      /* Déstockage : « stock » est le nombre de pièces restantes, écrit à
+         la main quand la pâtissière le communique (absent = pas de chiffre
+         connu : rien n'est affiché ni bloqué). À 0, le produit est
+         « Épuisé » et ne s'achète plus ; les autres restent en vente. */
       "produits": [
-        { "ref": "pere-noel", "nom": "Père Noël", "prix": 700, "photo": "biscuit-noel-pere-noel.webp" },
-        { "ref": "sapin", "nom": "Sapin", "prix": 700, "photo": "biscuit-noel-sapin.webp" },
-        { "ref": "bonnet", "nom": "Bonnet de Noël personnalisé", "prix": 650, "photo": "biscuit-noel-bonnet-personnalise.webp",
+        { "ref": "pain-epices", "nom": "Pain d’épices", "prix": 500, "photo": "pain-epices-bonhomme-sachet-joyeux-noel.webp" },
+        { "ref": "bonnet", "nom": "Bonnet de Noël personnalisable", "prix": 500, "photo": "biscuits-noel-bonnet-prenoms-personnalises-sachets.webp",
           "perso": ["prenomOuTexte"], "persoRequis": true },
-        { "ref": "boule", "nom": "Boule de Noël", "prix": 600, "photo": "biscuit-noel-boule.webp" },
-        { "ref": "sucre-orge", "nom": "Sucre d’orge", "prix": 600, "photo": "biscuit-noel-sucre-orge.webp" }
+        { "ref": "flocon", "nom": "Flocon de neige", "prix": 500, "photo": "flocon-de-neige-sachet-joyeux-noel.webp" },
+        { "ref": "sapin", "nom": "Sapin de Noël", "prix": 500, "photo": "sapin-de-noel-sachet-joyeux-noel.webp" },
+        { "ref": "pere-noel", "nom": "Père Noël", "prix": 600, "photo": "pere-noel-sachet-joyeux-noel.webp" }
       ],
       "avis": [
         { "nom": "Nathan", "texte": "Le thème est adorable et les biscuits sont aussi beaux que gourmands. Une idée originale pour faire plaisir.", "note": 5 },

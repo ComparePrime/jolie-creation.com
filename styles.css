@@ -3313,3 +3313,18 @@ a.blog-pastille:hover{ border-color: var(--gold); }
 .marche-adresse a:hover{ color: var(--ink); }
 .marche-maps{ font-weight: 500; }
 .marche-carte li{ margin-bottom: .35em; }
+
+/* Magie de Noël, déstockage : cinq cartes, la dernière rangée centrée ;
+   prix réduit et stock en discrets repères, jamais en affiche. */
+.produit-grille-noel{ display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.produit-grille-noel > .produit-carte{ flex: 0 1 calc(50% - 10px); }
+@media (min-width: 640px){ .produit-grille-noel > .produit-carte{ flex: 0 1 calc((100% - 40px) / 3); } }
+.produit-reduit{
+  display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; vertical-align: middle;
+  font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--noel-sapin, var(--gold-deep)); background: var(--noel-beige, var(--cream)); border: 1px solid var(--gold-light);
+}
+.produit-stock{ display: block; margin: -4px 0 8px; font-size: 13.5px; color: var(--gold-deep); }
+.produit-stock.est-epuise{ color: var(--noel-bordeaux, #8a2a2a); font-weight: 500; }
+.produit-carte.est-epuise .produit-photo{ opacity: .55; }
+.produit-carte.est-epuise .choix-pas{ opacity: .5; pointer-events: none; }
