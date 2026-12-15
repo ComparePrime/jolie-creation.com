@@ -3337,3 +3337,18 @@ a.blog-pastille:hover{ border-color: var(--gold); }
 .reception-option.est-indisponible input{ cursor: not-allowed; }
 .produit-avant{ display: block; margin-top: 2px; font-family: var(--font-body); font-size: 13.5px; font-weight: 400; color: var(--ink-soft); }
 .produit-avant s{ text-decoration-thickness: 1px; }
+
+/* Magie de Noël : le point de retrait, bien en vue avant les produits. */
+.noel-retrait-section{ padding: 6px 0 0; }
+.noel-retrait{
+  display: grid; gap: 18px; align-items: center; max-width: 900px; margin: 0 auto; padding: 24px 26px;
+  background: var(--paper); border: 1px solid var(--gold-light); border-left: 4px solid var(--noel-bordeaux, var(--gold));
+  border-radius: 20px; box-shadow: 0 14px 30px -24px rgba(58,44,30,.4);
+}
+@media (min-width: 760px){ .noel-retrait{ grid-template-columns: 1fr auto; gap: 30px; } }
+.noel-retrait-etiquette{ display: inline-block; margin-bottom: 6px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; color: var(--noel-bordeaux, var(--gold-deep)); }
+.noel-retrait h2{ font-size: clamp(22px, 3vw, 28px); margin: 0 0 4px; }
+.noel-retrait-adresse{ margin: 0 0 8px; font-size: 18px; }
+.noel-retrait-texte p:last-child{ margin: 0; font-size: 15.5px; color: var(--ink-soft); }
+.noel-retrait-actions{ display: flex; flex-wrap: wrap; gap: 10px; }
+.boutique-vedette-retrait{ display: block; margin: -6px 0 12px; font-size: 14px; color: var(--ink-soft); }
