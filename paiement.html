@@ -282,7 +282,31 @@
   });
 
   /* ---------- Bascule livraison / retrait ---------- */
+  /* Magie de Noël (déstockage) : retrait sur place, ou livraison à convenir
+     par message selon le code postal. Le panier qui en contient ne propose
+     pas la livraison en ligne. */
+  var radioLivraison = document.getElementById('pay-livraison');
+  var radioRetrait = document.getElementById('pay-retrait');
+  var noteRetraitSeul = document.createElement('p');
+  noteRetraitSeul.className = 'reception-note';
+  noteRetraitSeul.hidden = true;
+  noteRetraitSeul.innerHTML = 'Les biscuits Magie de Noël se retirent sur place, dans le canton de Fribourg. ' +
+    'Selon votre code postal, une livraison peut s’organiser : écrivez-moi par ' +
+    '<a href="https://api.whatsapp.com/send/?phone=41783127545&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">WhatsApp</a> ou à ' +
+    '<a href="mailto:info@jolie-creation.com">info@jolie-creation.com</a>, je m’arrange avec vous.';
+  radioLivraison.closest('fieldset').appendChild(noteRetraitSeul);
+
+  function appliquerRetraitSeul() {
+    var seul = Cat.lignesRetraitSeul(Panier.lire()).length > 0;
+    radioLivraison.disabled = seul;
+    radioLivraison.closest('.reception-option').classList.toggle('est-indisponible', seul);
+    noteRetraitSeul.hidden = !seul;
+    if (seul && radioLivraison.checked) { radioLivraison.checked = false; radioRetrait.checked = true; }
+    if (seul && !modeChoisi()) radioRetrait.checked = true;
+  }
+
   function majMode() {
+    appliquerRetraitSeul();
     var mode = modeChoisi();
     blocAdresse.hidden = mode !== 'livraison';
     noteRetrait.hidden = mode !== 'retrait';

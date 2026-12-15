@@ -139,6 +139,16 @@ exports.handler = async (event) => {
     });
   }
 
+  /* Magie de Noël (déstockage) : retrait sur place, ou livraison à convenir
+     par message selon le code postal. Pas de livraison payée en ligne. */
+  const retraitSeul = Catalogue.lignesRetraitSeul(lignesRecues);
+  if (retraitSeul.length) {
+    return reponse(400, {
+      erreur: 'retrait_seul',
+      message: 'Les biscuits Magie de Noël se retirent sur place. Une livraison peut s’organiser selon votre code postal : écrivez-moi par message.'
+    });
+  }
+
   const refuses = Catalogue.packagesHorsZone(lignesRecues, pays);
   if (refuses.length) {
     return reponse(400, {

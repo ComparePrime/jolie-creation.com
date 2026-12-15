@@ -106,7 +106,7 @@ def faits_hero(c, type_):
                 'Sans minimum de commande']
     if type_ == 'D':
         if c.get('destockage'):
-            return ['Déstockage : prix réduits, dernières pièces', 'Sans minimum de commande', 'Livraison à 9 CHF en Suisse']
+            return ['Déstockage : prix réduits, dernières pièces', 'Sans minimum de commande', 'Retrait sur place, livraison à convenir']
         return ['Disponibilité limitée', 'Sans minimum de commande', 'Livraison à 9 CHF en Suisse']
     if type_ == 'C':
         return ['Sur devis, composé avec vous', 'Formes, couleurs et quantité sur mesure']
@@ -611,7 +611,7 @@ def section_noel(c):
     if destock:
         etiquette, titre = 'Déstockage', 'Les derniers biscuits de Noël'
         infos = '''        <li><strong>Dernières pièces à prix réduit.</strong> Opération de déstockage : les quantités sont limitées, et un biscuit épuisé ne se commande plus.</li>
-        <li><strong>Livraison à 9 CHF</strong> en Suisse, quel que soit le montant de la commande. Retrait possible dans le canton de Fribourg.</li>
+        <li><strong>Retrait sur place</strong> dans le canton de Fribourg. Selon votre code postal, une livraison peut s’organiser : <a href="/contact.html">écrivez-moi par message</a> et je m’arrange avec vous.</li>
         <li><strong>Aucun minimum de commande :</strong> un seul biscuit suffit.</li>
         <li><strong>Bonnet personnalisable :</strong> indiquez le prénom ou le texte souhaité avant l’ajout au panier.</li>'''
     else:

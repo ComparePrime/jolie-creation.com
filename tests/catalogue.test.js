@@ -730,14 +730,16 @@ const PRIX_TEMOINS = {
     assert.strictEqual(Catalogue.minimumRequis(mixte), 12);
   });
 
-  await cas('Noël : livraison forfaitaire de 9 CHF, jamais offerte, comptée une seule fois', () => {
+  await cas('Noël : retrait sur place seulement, livraison à convenir par message', () => {
     const l = [{ id: 'magie-noel-sapin', qte: 1 }];
-    assert.strictEqual(Catalogue.fraisLivraison(500, 'livraison', 'Suisse', l), 900);
-    assert.strictEqual(Catalogue.fraisLivraison(99999, 'livraison', 'Suisse', [{ id: 'magie-noel-sapin', qte: 50 }]), 900);
-    const mixte = l.concat([{ id: 'automne-pack-gourmande', qte: 5 }]);
-    assert.strictEqual(Catalogue.fraisLivraison(40000, 'livraison', 'Suisse', mixte), 900);
+    assert.strictEqual(noel.retraitSeul, true);
+    assert.strictEqual(Catalogue.lignesRetraitSeul(l).length, 1);
+    // Mélangé à une autre collection, le panier reste à retirer.
+    assert.strictEqual(Catalogue.lignesRetraitSeul(l.concat([{ id: 'automne-pack-gourmande', qte: 1 }])).length, 1);
+    // Les autres collections se livrent comme avant.
+    assert.strictEqual(Catalogue.lignesRetraitSeul([{ id: 'automne-pack-gourmande', qte: 1 }]).length, 0);
+    assert.strictEqual(Catalogue.lignesRetraitSeul([{ id: 'moto-vroom', qte: 12 }]).length, 0);
     assert.strictEqual(Catalogue.fraisLivraison(500, 'retrait', 'Suisse', l), 0);
-    assert.strictEqual(Catalogue.fraisLivraison(500, 'livraison', 'France', l), 0);
   });
 
   await cas('les autres collections gardent la livraison offerte dès 150 CHF', () => {
@@ -776,32 +778,29 @@ const PRIX_TEMOINS = {
   });
 
   /* ---------- Le serveur de paiement et le déstockage ---------- */
-  await cas('serveur : un seul biscuit de Noël, ou un mélange, sont acceptés (502 = SumUp injoignable)', async () => {
+  await cas('serveur : la livraison payée en ligne est refusée pour un panier Magie de Noël', async () => {
     for (const lignes of [[{ id: 'magie-noel-sapin', qte: 1 }], [BONNET_OK, { id: 'magie-noel-pere-noel', qte: 2 }],
       [{ id: 'magie-noel-flocon', qte: 1 }, { id: 'automne-pack-essentiel', qte: 1 }]]) {
       const r = await appeler({ lignes, client: PAYS }, AVEC_CLES);
-      assert.strictEqual(r.code, 502, JSON.stringify(r.corps));
+      assert.strictEqual(r.code, 400, JSON.stringify(r.corps));
+      assert.strictEqual(r.corps.erreur, 'retrait_seul');
     }
+    // Les autres collections se paient toujours en ligne.
+    assert.strictEqual((await appeler({ lignes: [{ id: 'automne-pack-essentiel', qte: 1 }], client: PAYS }, AVEC_CLES)).code, 502);
   });
 
-  await cas('serveur : le bonnet sans personnalisation est refusé', async () => {
-    const r = await appeler({ lignes: [{ id: 'magie-noel-bonnet', qte: 1 }], client: PAYS }, AVEC_CLES);
-    assert.strictEqual(r.code, 400);
-    assert.strictEqual(r.corps.erreur, 'personnalisation_manquante');
-  });
-
-  await cas('serveur : un produit épuisé est refusé, les autres restent achetables', async () => {
-    const sapin = Catalogue.article('magie-noel-sapin');
+  await cas('serveur : un produit à stock zéro ou dépassé est refusé (mécanisme de stock par produit)', async () => {
+    const vroom = Catalogue.article('moto-vroom');
     try {
-      sapin.stock = 0;
-      const r = await appeler({ lignes: [{ id: sapin.id, qte: 1 }], client: PAYS }, AVEC_CLES);
+      vroom.stock = 0;
+      const r = await appeler({ lignes: [{ id: vroom.id, qte: 12 }], client: PAYS }, AVEC_CLES);
       assert.strictEqual(r.code, 409);
       assert.strictEqual(r.corps.erreur, 'stock_insuffisant');
-      assert.strictEqual((await appeler({ lignes: [{ id: 'magie-noel-flocon', qte: 1 }], client: PAYS }, AVEC_CLES)).code, 502);
-      sapin.stock = 2;
-      assert.strictEqual((await appeler({ lignes: [{ id: sapin.id, qte: 3 }], client: PAYS }, AVEC_CLES)).code, 409);
-      assert.strictEqual((await appeler({ lignes: [{ id: sapin.id, qte: 2 }], client: PAYS }, AVEC_CLES)).code, 502);
-    } finally { delete sapin.stock; }
+      vroom.stock = 11;
+      assert.strictEqual((await appeler({ lignes: [{ id: vroom.id, qte: 12 }], client: PAYS }, AVEC_CLES)).code, 409);
+      vroom.stock = 12;
+      assert.strictEqual((await appeler({ lignes: [{ id: vroom.id, qte: 12 }], client: PAYS }, AVEC_CLES)).code, 502);
+    } finally { delete vroom.stock; }
   });
 
   await cas('serveur : un autre collection ne dépend d’aucun stockage', async () => {
