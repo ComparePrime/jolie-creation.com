@@ -270,6 +270,286 @@
     minuteur = setTimeout(function () { zone.classList.remove('visible'); }, 5000);
   }
 
+
+  /* ============================================================
+     PANIER LATÉRAL (tiroir)
+     ------------------------------------------------------------
+     S'ouvre depuis la droite à chaque ajout, ou depuis l'icône du
+     header. Il ne calcule RIEN lui-même : les lignes, les prix, le
+     minimum et la livraison viennent du même catalogue et des mêmes
+     fonctions que la page panier et le serveur de paiement. Les
+     erreurs de saisie (personnalisation manquante) restent dans le
+     petit message en bas d'écran : seul le succès ouvre le tiroir.
+     ============================================================ */
+  var tiroir = null;
+  var tiroirDeclencheur = null;
+  var PAGES_SANS_TIROIR = /\/(panier|paiement|commande-confirmee)(\.html)?\/?$/;
+
+  function elt(balise, classe, texte) {
+    var n = document.createElement(balise);
+    if (classe) n.className = classe;
+    if (texte != null) n.textContent = texte;
+    return n;
+  }
+
+  function iconeCadenas() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'ic-line');
+    var rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', '5'); rect.setAttribute('y', '10.5'); rect.setAttribute('width', '14'); rect.setAttribute('height', '9.5'); rect.setAttribute('rx', '2');
+    var path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', 'M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5');
+    g.appendChild(rect); g.appendChild(path); svg.appendChild(g);
+    return svg;
+  }
+
+  function construireTiroir() {
+    var fond = elt('div', 'tiroir-fond');
+    fond.setAttribute('data-tiroir-fermer', '');
+    var aside = elt('aside', 'tiroir');
+    aside.setAttribute('role', 'dialog');
+    aside.setAttribute('aria-modal', 'true');
+    aside.setAttribute('aria-labelledby', 'tiroir-titre');
+    aside.setAttribute('aria-hidden', 'true');
+
+    var tete = elt('div', 'tiroir-tete');
+    var titre = elt('h2', 'tiroir-titre', 'Mon panier');
+    titre.id = 'tiroir-titre';
+    var nb = elt('span', 'tiroir-nb');
+    titre.appendChild(nb);
+    var croix = elt('button', 'tiroir-croix', '×');
+    croix.type = 'button';
+    croix.setAttribute('aria-label', 'Fermer le panier');
+    croix.setAttribute('data-tiroir-fermer', '');
+    tete.appendChild(titre); tete.appendChild(croix);
+
+    var annonce = elt('p', 'tiroir-annonce');
+    annonce.setAttribute('role', 'status');
+    annonce.setAttribute('aria-live', 'polite');
+
+    var corps = elt('div', 'tiroir-corps');
+    var pied = elt('div', 'tiroir-pied');
+    aside.appendChild(tete); aside.appendChild(annonce); aside.appendChild(corps); aside.appendChild(pied);
+
+    document.body.appendChild(fond);
+    document.body.appendChild(aside);
+
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('[data-tiroir-fermer]')) fermerTiroir();
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (!tiroir || !tiroir.aside.classList.contains('ouvert')) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); fermerTiroir(); return; }
+      if (ev.key !== 'Tab') return;
+      var f = aside.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])');
+      if (!f.length) return;
+      var premier = f[0], dernier = f[f.length - 1];
+      if (ev.shiftKey && document.activeElement === premier) { ev.preventDefault(); dernier.focus(); }
+      else if (!ev.shiftKey && document.activeElement === dernier) { ev.preventDefault(); premier.focus(); }
+    });
+    document.addEventListener('panier:maj', function () {
+      if (tiroir && tiroir.aside.classList.contains('ouvert')) rendreTiroir();
+    });
+
+    tiroir = { fond: fond, aside: aside, corps: corps, pied: pied, nb: nb, annonce: annonce, croix: croix };
+  }
+
+  function ligneTiroir(ligne, toutes) {
+    var a = Cat.article(ligne.id);
+    var estPackage = a.categorie === 'package';
+    var li = elt('li', 'tiroir-ligne');
+
+    var vignette = elt('span', 'tiroir-vignette');
+    var img = document.createElement('img');
+    img.src = '/' + a.image;
+    img.alt = '';
+    img.width = 72; img.height = 72;
+    img.loading = 'lazy'; img.decoding = 'async';
+    vignette.appendChild(img);
+
+    var info = elt('div', 'tiroir-info');
+    info.appendChild(elt('p', 'tiroir-nom', a.nom + (ligne.option ? ' (personnalisé)' : '')));
+    if (estPackage) {
+      info.appendChild(elt('p', 'tiroir-detail', 'Package · ' + a.biscuits + ' biscuits'));
+    }
+    var perso = resumeDetails(ligne);
+    if (perso) info.appendChild(elt('p', 'tiroir-detail', perso));
+    info.appendChild(elt('p', 'tiroir-prix', Cat.formater(prixLigne(ligne)) + (estPackage ? ' le package' : ' l’unité')));
+
+    var actions = elt('div', 'tiroir-actions');
+    var pas = elt('div', 'tiroir-pas');
+    var moins = elt('button', null, '−');
+    moins.type = 'button';
+    moins.setAttribute('aria-label', 'Retirer un ' + a.nom);
+    moins.disabled = ligne.qte <= 1;
+    moins.addEventListener('click', function () { definirQuantite(ligne.cle, ligne.qte - 1); });
+    var qte = elt('span', 'tiroir-qte', String(ligne.qte));
+    qte.setAttribute('aria-label', 'Quantité : ' + ligne.qte);
+    var plus = elt('button', null, '+');
+    plus.type = 'button';
+    plus.setAttribute('aria-label', 'Ajouter un ' + a.nom);
+    // Le stock réel (quand il est renseigné) plafonne la quantité.
+    var simulation = toutes.map(function (l) { return { id: l.id, qte: l.cle === ligne.cle ? l.qte + 1 : l.qte }; });
+    plus.disabled = ligne.qte >= 99 || Cat.depassementsStock(simulation, {}).length > 0;
+    plus.addEventListener('click', function () { definirQuantite(ligne.cle, ligne.qte + 1); });
+    pas.appendChild(moins); pas.appendChild(qte); pas.appendChild(plus);
+    var retirerBtn = elt('button', 'tiroir-retirer', 'Retirer');
+    retirerBtn.type = 'button';
+    retirerBtn.setAttribute('aria-label', 'Retirer ' + a.nom + ' du panier');
+    retirerBtn.addEventListener('click', function () { retirer(ligne.cle); });
+    actions.appendChild(pas); actions.appendChild(retirerBtn);
+    info.appendChild(actions);
+
+    li.appendChild(vignette);
+    li.appendChild(info);
+    li.appendChild(elt('span', 'tiroir-montant', Cat.formater(prixLigne(ligne) * ligne.qte)));
+    return li;
+  }
+
+  function rangee(libelle, valeur, classe) {
+    var r = elt('div', 'tiroir-rang' + (classe ? ' ' + classe : ''));
+    r.appendChild(elt('span', null, libelle));
+    r.appendChild(elt('span', null, valeur));
+    return r;
+  }
+
+  function rendreTiroir() {
+    var t = totaux();
+    var lignes = t.lignes;
+    tiroir.nb.textContent = t.nbArticles ? ' (' + t.nbArticles + ')' : '';
+    tiroir.corps.innerHTML = '';
+    tiroir.pied.innerHTML = '';
+
+    if (!lignes.length) {
+      var vide = elt('div', 'tiroir-vide');
+      vide.appendChild(elt('p', 'tiroir-vide-titre', 'Votre panier est vide'));
+      vide.appendChild(elt('p', null, 'Parcourez les collections pour composer votre commande.'));
+      var voir = elt('a', 'btn btn-primary btn-small', 'Découvrir les collections');
+      voir.href = '/biscuits-personnalises.html#collections';
+      vide.appendChild(voir);
+      tiroir.corps.appendChild(vide);
+      return;
+    }
+
+    var liste = elt('ul', 'tiroir-liste');
+    lignes.forEach(function (l) { liste.appendChild(ligneTiroir(l, lignes)); });
+    tiroir.corps.appendChild(liste);
+
+    /* Livraison : les règles viennent du catalogue. Un panier Magie de
+       Noël se retire sur place (aucune livraison payée en ligne, aucun
+       seuil des 150 CHF) ; sinon la livraison en Suisse est offerte dès
+       le seuil, et coûte le tarif de base en dessous. */
+    var retraitSeul = Cat.lignesRetraitSeul(lignes).length > 0;
+    var seuil = Cat.SEUIL_LIVRAISON_OFFERTE;
+    var offerte = !retraitSeul && t.payable >= seuil;
+
+    tiroir.pied.appendChild(rangee('Sous-total', Cat.formater(t.payable)));
+    var total;
+    if (retraitSeul) {
+      tiroir.pied.appendChild(rangee('Livraison', 'Retrait sur place'));
+      total = rangee('Total', Cat.formater(t.payable), 'tiroir-total');
+    } else if (offerte) {
+      tiroir.pied.appendChild(rangee('Livraison en Suisse', 'Offerte'));
+      total = rangee('Total', Cat.formater(t.payable), 'tiroir-total');
+    } else {
+      tiroir.pied.appendChild(rangee('Livraison', 'Calculée à l’étape suivante'));
+      total = rangee('Total hors livraison', Cat.formater(t.payable), 'tiroir-total');
+    }
+    tiroir.pied.appendChild(total);
+
+    var info = elt('div', 'tiroir-info-livraison');
+    if (retraitSeul) {
+      info.appendChild(elt('p', null, 'Magie de Noël : retrait à 1565 Vallon, dans le canton de Fribourg. Livraison à convenir par message selon votre code postal.'));
+    } else if (offerte) {
+      info.appendChild(elt('p', 'tiroir-bravo', 'Livraison offerte en Suisse.'));
+    } else {
+      var reste = seuil - t.payable;
+      var p = elt('p', null, 'Plus que ');
+      p.appendChild(elt('strong', null, Cat.formater(reste)));
+      p.appendChild(document.createTextNode(' pour la livraison offerte dès ' + Cat.formater(seuil) + ' en Suisse.'));
+      info.appendChild(p);
+      var jauge = elt('span', 'tiroir-jauge');
+      var rempli = elt('span', 'tiroir-jauge-rempli');
+      rempli.style.width = Math.min(100, Math.round(t.payable * 100 / seuil)) + '%';
+      jauge.appendChild(rempli);
+      info.appendChild(jauge);
+      info.appendChild(elt('p', 'tiroir-sous', 'En dessous, livraison en Suisse à ' + Cat.formater(Cat.FRAIS_LIVRAISON_SUISSE) + '. Retrait possible dans le canton de Fribourg.'));
+    }
+    tiroir.pied.appendChild(info);
+
+    // Le minimum de commande : même phrase que la page panier.
+    var manque = manqueMinimum(t);
+    if (manque) tiroir.pied.appendChild(elt('p', 'tiroir-minimum', manque));
+
+    var valider;
+    if (manque) {
+      valider = elt('a', 'btn btn-primary tiroir-valider', 'Compléter ma commande');
+      valider.href = '/biscuits-personnalises.html#collections';
+    } else {
+      valider = elt('a', 'btn btn-primary tiroir-valider', 'Valider ma commande');
+      valider.href = '/paiement.html';
+    }
+    tiroir.pied.appendChild(valider);
+    var suite = elt('button', 'tiroir-continuer', 'Continuer mes achats');
+    suite.type = 'button';
+    suite.setAttribute('data-tiroir-fermer', '');
+    tiroir.pied.appendChild(suite);
+
+    var secu = elt('p', 'tiroir-secu');
+    secu.appendChild(iconeCadenas());
+    secu.appendChild(document.createTextNode('Paiement sécurisé'));
+    tiroir.pied.appendChild(secu);
+  }
+
+  function ouvrirTiroir(annonce) {
+    if (!tiroir) construireTiroir();
+    tiroirDeclencheur = document.activeElement;
+    rendreTiroir();
+    tiroir.annonce.textContent = annonce || '';
+    tiroir.aside.setAttribute('aria-hidden', 'false');
+    tiroir.aside.classList.add('ouvert');
+    tiroir.fond.classList.add('ouvert');
+    document.body.classList.add('tiroir-ouvert');
+    // Le focus entre dans le tiroir, sans faire défiler la page derrière.
+    window.setTimeout(function () { tiroir.croix.focus({ preventScroll: true }); }, 30);
+  }
+
+  function fermerTiroir() {
+    if (!tiroir) return;
+    tiroir.aside.classList.remove('ouvert');
+    tiroir.fond.classList.remove('ouvert');
+    tiroir.aside.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('tiroir-ouvert');
+    if (tiroirDeclencheur && tiroirDeclencheur.focus && document.contains(tiroirDeclencheur)) {
+      tiroirDeclencheur.focus({ preventScroll: true });
+    }
+  }
+
+  /* L'icône du header ouvre le tiroir, sauf sur les pages du parcours de
+     commande où le lien renvoie normalement vers la page panier. */
+  function brancherIconePanier() {
+    if (PAGES_SANS_TIROIR.test(window.location.pathname)) return;
+    document.querySelectorAll('[data-panier-lien]').forEach(function (lien) {
+      lien.addEventListener('click', function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return;
+        ev.preventDefault();
+        ouvrirTiroir();
+      });
+    });
+  }
+
+  /* Un ajout réussi : le tiroir sur les pages boutique, le petit message
+     partout ailleurs (pages du parcours de commande). */
+  function confirmerAjout(texte) {
+    if (PAGES_SANS_TIROIR.test(window.location.pathname)) annoncer(texte);
+    else ouvrirTiroir(texte);
+  }
+
   /* ---------- Photos de collection manquantes ----------
      Les images sont déposées au fur et à mesure. Tant qu'un fichier
      n'existe pas, on retire l'image plutôt que d'afficher l'icône
@@ -549,7 +829,7 @@
       });
       var n = ajouterPlusieurs(choix);
       fermerDialogue();
-      annoncer(n + ' biscuit' + (n > 1 ? 's' : '') + ' de la collection ' + c.nom + ' ajouté' + (n > 1 ? 's' : '') + ' au panier.');
+      confirmerAjout(n + ' biscuit' + (n > 1 ? 's' : '') + ' de la collection ' + c.nom + ' ajouté' + (n > 1 ? 's' : '') + ' au panier.');
     };
 
     majResume();
@@ -591,7 +871,7 @@
         }
         var a = ajouter(id, 1, details, false);
         if (a && saisies.length) saisies.forEach(function (saisie) { saisie.value = ''; saisie.removeAttribute('aria-invalid'); });
-        if (a) annoncer('« ' + a.nom + ' » (' + a.biscuits + ' biscuits) ajouté au panier.');
+        if (a) confirmerAjout('« ' + a.nom + ' » (' + a.biscuits + ' biscuits) ajouté au panier.');
       });
     });
   }
@@ -655,7 +935,7 @@
           });
         }
         ajouter(a.id, qte, Object.keys(details).length ? details : null, avecOption);
-        annoncer(qte + ' × ' + a.nom + ' ajouté' + (qte > 1 ? 's' : '') + ' au panier.');
+        confirmerAjout(qte + ' × ' + a.nom + ' ajouté' + (qte > 1 ? 's' : '') + ' au panier.');
         definir(1);
         champsPerso.forEach(function (saisie) { saisie.value = ''; });
         champsOption.forEach(function (saisie) { saisie.value = ''; });
@@ -768,7 +1048,9 @@
     commandeMemorisee: commandeMemorisee,
     oublierCommande: oublierCommande,
     resumeCommande: resumeCommande,
-    annoncer: annoncer
+    annoncer: annoncer,
+    ouvrirTiroir: ouvrirTiroir,
+    fermerTiroir: fermerTiroir
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -777,5 +1059,6 @@
     brancherBoutons();
     brancherPackagesDirects();
     brancherCartesProduits();
+    brancherIconePanier();
   });
 })();
