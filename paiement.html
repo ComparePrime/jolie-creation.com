@@ -99,7 +99,7 @@
                 <input type="radio" name="reception" value="retrait" id="pay-retrait">
                 <span class="reception-corps">
                   <span class="reception-titre">Retrait</span>
-                  <span class="reception-detail">Vous venez chercher votre commande dans le canton de Fribourg. Paiement sur place, en espèces ou par TWINT.</span>
+                  <span class="reception-detail">Vous venez chercher votre commande au point de retrait : 1565 Vallon, dans le canton de Fribourg. Paiement sur place, en espèces ou par TWINT.</span>
                 </span>
               </label>
             </fieldset>
@@ -124,7 +124,7 @@
                  avant le bouton, pas après. -->
             <div id="pay-retrait-note" class="retrait-note" hidden>
               <strong>Paiement sur place, en espèces ou par TWINT.</strong>
-              <span>Je vous confirme le lieu et l’horaire de retrait, dans le canton de Fribourg, dès réception de votre commande. Rien n’est débité en ligne.</span>
+              <span>Le point de retrait est à 1565 Vallon, dans le canton de Fribourg ; je vous confirme l’horaire dès réception de votre commande. Rien n’est débité en ligne.</span>
             </div>
 
             <div class="field"><label for="pay-message">Précisions sur votre commande</label><textarea id="pay-message" name="message" placeholder="Date souhaitée, prénom à inscrire, couleurs…"></textarea></div>
@@ -290,7 +290,7 @@
   var noteRetraitSeul = document.createElement('p');
   noteRetraitSeul.className = 'reception-note';
   noteRetraitSeul.hidden = true;
-  noteRetraitSeul.innerHTML = 'Les biscuits Magie de Noël se retirent sur place, dans le canton de Fribourg. ' +
+  noteRetraitSeul.innerHTML = 'Les biscuits Magie de Noël se retirent sur place, à 1565 Vallon (canton de Fribourg). ' +
     'Selon votre code postal, une livraison peut s’organiser : écrivez-moi par ' +
     '<a href="https://api.whatsapp.com/send/?phone=41783127545&amp;text&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">WhatsApp</a> ou à ' +
     '<a href="mailto:info@jolie-creation.com">info@jolie-creation.com</a>, je m’arrange avec vous.';
@@ -450,7 +450,7 @@
   function enregistrerCommande(reference, mode, resume) {
     var champs = {
       reference: reference,
-      reception: mode === 'livraison' ? 'Livraison' : 'Retrait dans le canton de Fribourg',
+      reception: mode === 'livraison' ? 'Livraison' : 'Retrait à 1565 Vallon (canton de Fribourg)',
       prenom: valeur('pay-prenom'),
       nom: valeur('pay-nom'),
       email: valeur('pay-email'),

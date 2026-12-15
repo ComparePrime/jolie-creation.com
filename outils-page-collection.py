@@ -616,7 +616,7 @@ def section_noel(c):
     if destock:
         etiquette, titre = 'Déstockage', 'Les derniers biscuits de Noël'
         infos = '''        <li><strong>Dernières pièces à prix réduit.</strong> Opération de déstockage : les quantités sont limitées, et un biscuit épuisé ne se commande plus.</li>
-        <li><strong>Retrait sur place</strong> dans le canton de Fribourg. Selon votre code postal, une livraison peut s’organiser : <a href="/contact.html">écrivez-moi par message</a> et je m’arrange avec vous.</li>
+        <li><strong>Retrait sur place</strong> à 1565 Vallon, dans le canton de Fribourg. Selon votre code postal, une livraison peut s’organiser : <a href="/contact.html">écrivez-moi par message</a> et je m’arrange avec vous.</li>
         <li><strong>Aucun minimum de commande :</strong> un seul biscuit suffit.</li>
         <li><strong>Bonnet personnalisable :</strong> si vous le souhaitez, indiquez un prénom ou un texte avant l’ajout au panier ; c’est facultatif.</li>'''
     else:
