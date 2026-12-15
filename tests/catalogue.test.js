@@ -679,7 +679,7 @@ const PRIX_TEMOINS = {
       assert.strictEqual(Catalogue.article('magie-noel-' + ref).prix, PRIX_NOEL[ref], ref);
     });
     assert.strictEqual(noel.produits.map((p) => p.nom).join('|'),
-      'Pain d’épices|Bonnet de Noël personnalisable|Flocon de neige|Sapin de Noël|Père Noël');
+      'Père Noël|Pain d’épices|Flocon de neige|Sapin de Noël|Bonnet de Noël personnalisable');
     // Les produits retirés ne se vendent plus.
     ['boule', 'sucre-orge'].forEach((ref) => assert.strictEqual(Catalogue.article('magie-noel-' + ref), null, ref));
   });
@@ -709,14 +709,15 @@ const PRIX_TEMOINS = {
     assert.deepStrictEqual(Catalogue.depassementsStock([{ id: 'magie-noel-sapin', qte: 99 }], {}), []);
   });
 
-  await cas('Noël : le bonnet exige sa personnalisation, les autres non', () => {
+  await cas('Noël : le bonnet est personnalisable, mais la personnalisation est facultative', () => {
     const bonnet = Catalogue.article('magie-noel-bonnet');
-    assert.strictEqual(bonnet.persoRequis, true);
+    assert.strictEqual(bonnet.persoRequis, false);
     assert.strictEqual(bonnet.champs.length, 1);
-    assert.strictEqual(Catalogue.personnalisationManquante([{ id: bonnet.id, qte: 1 }]).length, 1);
-    assert.strictEqual(Catalogue.personnalisationManquante([{ id: bonnet.id, qte: 1, details: { prenomOuTexte: '  ' } }]).length, 1);
+    assert.strictEqual(Catalogue.personnalisationManquante([{ id: bonnet.id, qte: 1 }]).length, 0);
     assert.strictEqual(Catalogue.personnalisationManquante([BONNET_OK]).length, 0);
-    assert.strictEqual(Catalogue.personnalisationManquante([{ id: 'magie-noel-sapin', qte: 1 }]).length, 0);
+    // Le bonnet est le dernier de la liste, le Père Noël le premier.
+    assert.strictEqual(noel.produits[0].ref, 'pere-noel');
+    assert.strictEqual(noel.produits[noel.produits.length - 1].ref, 'bonnet');
   });
 
   await cas('Noël : pas de minimum de douze, un seul biscuit suffit', () => {

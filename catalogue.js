@@ -290,12 +290,12 @@
          connu : rien n'est affiché ni bloqué). À 0, le produit est
          « Épuisé » et ne s'achète plus ; les autres restent en vente. */
       "produits": [
+        { "ref": "pere-noel", "nom": "Père Noël", "prix": 600, "photo": "pere-noel-sachet-joyeux-noel.webp" },
         { "ref": "pain-epices", "nom": "Pain d’épices", "prix": 500, "photo": "pain-epices-bonhomme-sachet-joyeux-noel.webp" },
-        { "ref": "bonnet", "nom": "Bonnet de Noël personnalisable", "prix": 500, "photo": "biscuits-noel-bonnet-prenoms-personnalises-sachets.webp",
-          "perso": ["prenomOuTexte"], "persoRequis": true },
         { "ref": "flocon", "nom": "Flocon de neige", "prix": 500, "photo": "flocon-de-neige-sachet-joyeux-noel.webp" },
         { "ref": "sapin", "nom": "Sapin de Noël", "prix": 500, "photo": "sapin-de-noel-sachet-joyeux-noel.webp" },
-        { "ref": "pere-noel", "nom": "Père Noël", "prix": 600, "photo": "pere-noel-sachet-joyeux-noel.webp" }
+        { "ref": "bonnet", "nom": "Bonnet de Noël personnalisable", "prix": 500, "photo": "biscuits-noel-bonnet-prenoms-personnalises-sachets.webp",
+          "perso": ["prenomOuTexte"] }
       ],
       "avis": [
         { "nom": "Nathan", "texte": "Le thème est adorable et les biscuits sont aussi beaux que gourmands. Une idée originale pour faire plaisir.", "note": 5 },
